@@ -1,0 +1,79 @@
+<svg viewBox="0 0 1020 600" xmlns="http://www.w3.org/2000/svg" role="img" font-family="sans-serif">
+  <title>Supply Chain (medium) job topology — Control-M + Airflow</title>
+  <desc>Legacy Control-M procurement/inventory batch alongside new Airflow shipment tracking jobs. Dashed red arrows mark undocumented cross-scheduler reads; dashed grey box marks a dead file watcher.</desc>
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+    <marker id="a2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+  </defs>
+  <text x="10" y="14" fill="#555" font-size="11">solid = declared dependency &#160;&#160;·&#160;&#160; <tspan fill="#dc2626">dashed red = undocumented cross-scheduler read</tspan></text>
+  <g font-size="12">
+    <rect x="10" y="30" width="210" height="50" rx="8" fill="#f7f7f7" stroke="#999"/>
+    <text x="115" y="50" text-anchor="middle" font-weight="600">CTM_PO_INGEST</text>
+    <text x="115" y="67" text-anchor="middle" font-size="10" fill="#666">Control-M · nightly</text>
+
+    <rect x="240" y="30" width="210" height="50" rx="8" fill="#f7f7f7" stroke="#999"/>
+    <text x="345" y="50" text-anchor="middle" font-weight="600">CTM_EDI850_WATCHER</text>
+    <text x="345" y="67" text-anchor="middle" font-size="10" fill="#666">Control-M · file watcher</text>
+
+    <rect x="470" y="30" width="210" height="50" rx="8" fill="#fff" stroke="#999" stroke-dasharray="5,4"/>
+    <text x="575" y="50" text-anchor="middle" font-weight="600" fill="#777">CTM_EDI856_WATCHER</text>
+    <text x="575" y="67" text-anchor="middle" font-size="10" fill="#d97706">⚠ dead — nothing writes here</text>
+
+    <rect x="750" y="30" width="240" height="50" rx="8" fill="#f7f7f7" stroke="#999"/>
+    <text x="870" y="50" text-anchor="middle" font-weight="600">CTM_INVENTORY_BATCH_LEGACY</text>
+    <text x="870" y="67" text-anchor="middle" font-size="10" fill="#666">Control-M · nightly</text>
+  </g>
+  <g font-size="12">
+    <rect x="750" y="110" width="240" height="50" rx="8" fill="#eef6ff" stroke="#999"/>
+    <text x="870" y="130" text-anchor="middle" font-weight="600">shipment_tracking_ingest_dag</text>
+    <text x="870" y="147" text-anchor="middle" font-size="10" fill="#666">Airflow · every 15 min</text>
+  </g>
+  <g font-size="12">
+    <rect x="130" y="200" width="220" height="54" rx="8" fill="#eef6ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="240" y="223" text-anchor="middle" font-weight="600">CTM_PO_MATCH</text>
+    <text x="240" y="241" text-anchor="middle" font-size="10" fill="#555">Control-M · JOIN</text>
+
+    <rect x="750" y="200" width="240" height="50" rx="8" fill="#eef6ff" stroke="#999"/>
+    <text x="870" y="220" text-anchor="middle" font-weight="600">fact_shipments_build_dag</text>
+    <text x="870" y="237" text-anchor="middle" font-size="10" fill="#666">Airflow · writes fact_shipments</text>
+  </g>
+  <g font-size="12">
+    <rect x="130" y="300" width="220" height="50" rx="8" fill="#f7f7f7" stroke="#999"/>
+    <text x="240" y="320" text-anchor="middle" font-weight="600">CTM_PROCUREMENT_FACT_BUILD</text>
+    <text x="240" y="337" text-anchor="middle" font-size="10" fill="#666">Control-M · writes fact_procurement</text>
+
+    <rect x="400" y="300" width="260" height="54" rx="8" fill="#eef6ff" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="530" y="320" text-anchor="middle" font-weight="600">warehouse_utilization_dag</text>
+    <text x="530" y="338" text-anchor="middle" font-size="10" fill="#dc2626">Airflow · reads Control-M table directly</text>
+
+    <rect x="750" y="300" width="240" height="50" rx="8" fill="#eef6ff" stroke="#999"/>
+    <text x="870" y="320" text-anchor="middle" font-weight="600">cross_scheduler_recon_signal_dag</text>
+    <text x="870" y="337" text-anchor="middle" font-size="10" fill="#666">Airflow · posts signal to Control-M</text>
+  </g>
+  <g font-size="12">
+    <rect x="380" y="400" width="260" height="54" rx="8" fill="#eef6ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="510" y="423" text-anchor="middle" font-weight="600">CTM_RECON_GATE</text>
+    <text x="510" y="441" text-anchor="middle" font-size="10" fill="#555">Control-M · JOIN spans both schedulers</text>
+  </g>
+  <g font-size="12">
+    <rect x="370" y="500" width="280" height="54" rx="8" fill="#f7f7f7" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="510" y="523" text-anchor="middle" font-weight="600">CTM_RECONCILIATION_BUILD</text>
+    <text x="510" y="541" text-anchor="middle" font-size="10" fill="#dc2626">reads Airflow's target directly</text>
+  </g>
+  <g stroke="#999" stroke-width="1.5" fill="none" marker-end="url(#a2)">
+    <path d="M115,80 L115,150 L240,150 L240,200"/>
+    <path d="M345,80 L345,150 L240,150"/>
+    <path d="M240,254 L240,300"/>
+    <path d="M870,80 L870,110"/>
+    <path d="M870,160 L870,200"/>
+    <path d="M870,250 L870,300"/>
+    <path d="M870,350 L870,376 L510,376 L510,400"/>
+    <path d="M990,55 L1000,55 L1000,427 L640,427"/>
+    <path d="M510,454 L510,500"/>
+    <path d="M300,320 L400,320"/>
+    <path d="M660,320 L660,470 L500,470 L500,500"/>
+  </g>
+  <g stroke="#dc2626" stroke-width="1.5" fill="none" stroke-dasharray="6,4" marker-end="url(#a2r)">
+    <path d="M870,80 L870,300"/>
+  </g>
+</svg>

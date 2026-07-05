@@ -1,0 +1,90 @@
+<svg viewBox="0 0 1040 660" xmlns="http://www.w3.org/2000/svg" role="img" font-family="sans-serif">
+  <title>Payments (complex) job topology — three seeded fatal flaws</title>
+  <desc>Three regional settlement file watchers feed a monolith batch job. Auth events fan out into four redundant staging reshapes. Fraud scoring and reconciliation form a circular dependency through a feedback table. All three flaws marked in red.</desc>
+  <defs>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+    <marker id="a3r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+  </defs>
+  <text x="10" y="14" fill="#555" font-size="11">solid = declared dependency &#160;&#160;·&#160;&#160; <tspan fill="#dc2626">red border / dashed = seeded fatal flaw</tspan></text>
+  <g font-size="12">
+    <rect x="10" y="26" width="220" height="48" rx="8" fill="#f7f7f7" stroke="#999"/>
+    <text x="120" y="45" text-anchor="middle" font-weight="600">CTM_SETTLEMENT_WATCHER_US</text>
+    <text x="120" y="62" text-anchor="middle" font-size="10" fill="#666">Control-M · file watcher</text>
+
+    <rect x="250" y="26" width="220" height="48" rx="8" fill="#f7f7f7" stroke="#999"/>
+    <text x="360" y="45" text-anchor="middle" font-weight="600">CTM_SETTLEMENT_WATCHER_EU</text>
+    <text x="360" y="62" text-anchor="middle" font-size="10" fill="#666">Control-M · file watcher</text>
+
+    <rect x="490" y="26" width="220" height="48" rx="8" fill="#f7f7f7" stroke="#999"/>
+    <text x="600" y="45" text-anchor="middle" font-weight="600">CTM_SETTLEMENT_WATCHER_APAC</text>
+    <text x="600" y="62" text-anchor="middle" font-size="10" fill="#666">Control-M · file watcher</text>
+
+    <rect x="750" y="26" width="280" height="48" rx="8" fill="#eef6ff" stroke="#999"/>
+    <text x="890" y="45" text-anchor="middle" font-weight="600">auth_events_webhook_ingest_dag</text>
+    <text x="890" y="62" text-anchor="middle" font-size="10" fill="#666">Airflow · real-time</text>
+  </g>
+  <g font-size="12">
+    <rect x="750" y="100" width="280" height="46" rx="8" fill="#eef6ff" stroke="#999"/>
+    <text x="890" y="119" text-anchor="middle" font-weight="600">fraud_signals_poll_dag</text>
+    <text x="890" y="136" text-anchor="middle" font-size="10" fill="#666">Airflow · API poll, 5 min</text>
+  </g>
+  <g font-size="12">
+    <rect x="10" y="180" width="700" height="54" rx="8" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+    <text x="360" y="203" text-anchor="middle" font-weight="600">CTM_SETTLEMENT_MONOLITH_BATCH</text>
+    <text x="360" y="222" text-anchor="middle" font-size="10" fill="#dc2626">⚠ one script, all 3 regions — any regional change forces full regression</text>
+  </g>
+  <g font-size="11">
+    <rect x="10" y="270" width="235" height="52" rx="8" fill="#f7f7f7" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="127" y="290" text-anchor="middle" font-weight="600">auth_staging_team_a_dag</text>
+    <text x="127" y="307" text-anchor="middle" font-size="10" fill="#dc2626">⚠ redundant 1 of 4</text>
+
+    <rect x="265" y="270" width="235" height="52" rx="8" fill="#f7f7f7" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="382" y="290" text-anchor="middle" font-weight="600">auth_staging_team_b_dag</text>
+    <text x="382" y="307" text-anchor="middle" font-size="10" fill="#dc2626">⚠ redundant 2 of 4</text>
+
+    <rect x="520" y="270" width="235" height="52" rx="8" fill="#f7f7f7" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="637" y="290" text-anchor="middle" font-weight="600">auth_staging_fraud_dag</text>
+    <text x="637" y="307" text-anchor="middle" font-size="10" fill="#dc2626">⚠ redundant 3 of 4</text>
+
+    <rect x="775" y="270" width="255" height="52" rx="8" fill="#f7f7f7" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="902" y="290" text-anchor="middle" font-weight="600">auth_staging_reporting_dag</text>
+    <text x="902" y="307" text-anchor="middle" font-size="10" fill="#dc2626">⚠ redundant 4 of 4</text>
+  </g>
+  <g font-size="12">
+    <rect x="10" y="360" width="300" height="52" rx="8" fill="#f7f7f7" stroke="#999"/>
+    <text x="160" y="380" text-anchor="middle" font-weight="600">CTM_LEDGER_POST</text>
+    <text x="160" y="397" text-anchor="middle" font-size="10" fill="#666">forks/joins per region — house style</text>
+
+    <rect x="520" y="360" width="280" height="52" rx="8" fill="#eef6ff" stroke="#dc2626" stroke-width="2"/>
+    <text x="660" y="380" text-anchor="middle" font-weight="600">fraud_scoring_dag</text>
+    <text x="660" y="397" text-anchor="middle" font-size="10" fill="#dc2626">⚠ every 10 min — circular w/ reconciliation</text>
+  </g>
+  <g font-size="12">
+    <rect x="360" y="450" width="300" height="52" rx="8" fill="#eef6ff" stroke="#dc2626" stroke-width="2"/>
+    <text x="510" y="470" text-anchor="middle" font-weight="600">reconciliation_dag</text>
+    <text x="510" y="487" text-anchor="middle" font-size="10" fill="#dc2626">⚠ hourly — writes feedback fraud_scoring reads next</text>
+  </g>
+  <g font-size="12">
+    <rect x="360" y="540" width="300" height="50" rx="8" fill="#eef6ff" stroke="#999"/>
+    <text x="510" y="560" text-anchor="middle" font-weight="600">regulatory_reporting_dag</text>
+    <text x="510" y="577" text-anchor="middle" font-size="10" fill="#666">Airflow · hourly</text>
+  </g>
+  <g stroke="#999" stroke-width="1.5" fill="none" marker-end="url(#a3)">
+    <path d="M120,74 L120,180"/>
+    <path d="M360,74 L360,180"/>
+    <path d="M600,74 L600,180"/>
+    <path d="M890,74 L890,270"/>
+    <path d="M360,234 L160,234 L160,360"/>
+    <path d="M637,322 L637,360 L660,360"/>
+    <path d="M902,322 L902,540 L660,540"/>
+    <path d="M160,412 L160,476 L360,476"/>
+    <path d="M660,412 L640,412 L640,450"/>
+    <path d="M510,502 L510,540"/>
+    <path d="M890,146 L890,320 L660,320 L660,360"/>
+  </g>
+  <g stroke="#dc2626" stroke-width="1.8" fill="none" stroke-dasharray="6,4" marker-end="url(#a3r)">
+    <path d="M660,450 C 780,430 780,395 800,385 C 810,375 800,365 800,360"/>
+  </g>
+  <text x="900" y="430" fill="#dc2626" font-size="10" text-anchor="middle">fraud_adjustment_feedback</text>
+  <text x="900" y="444" fill="#dc2626" font-size="10" text-anchor="middle">closes the loop, next cycle</text>
+</svg>
